@@ -3,13 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/brand/abhitrip-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AbhiTrip" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AbhiTrip</title>
     <script>
-      // Applies a stored explicit theme choice before first paint, so
-      // there's no flash of the wrong theme while React boots. Absence of
-      // the attribute leaves theming to the prefers-color-scheme media
-      // query in App.css (the "system" state).
+      // Apply a stored theme before first paint to avoid a flash.
       (function () {
         try {
           var stored = localStorage.getItem("theme");
