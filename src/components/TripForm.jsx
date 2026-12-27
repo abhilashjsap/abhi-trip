@@ -333,15 +333,15 @@ export default function TripForm({ onSubmit, loading }) {
         <label htmlFor="customInstructions">Anything else? (optional)</label>
         <textarea
           id="customInstructions"
-          rows={3}
-          maxLength={500}
+          rows={6}
+          maxLength={2000}
           placeholder="e.g. vegetarian food only, avoid late-night activities, I love photography spots, keep one full free day..."
           value={form.customInstructions}
           onChange={handleChange("customInstructions")}
           disabled={loading}
         />
         <span className="field-hint">
-          Tell the AI anything specific you'd like it to keep in mind while planning.
+          {(form.customInstructions || "").length}/2000 characters
         </span>
       </div>
 
