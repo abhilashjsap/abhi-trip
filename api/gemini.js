@@ -133,6 +133,7 @@ export default {
             controller.enqueue(
               encoder.encode("\u0000" + JSON.stringify({ usageMetadata: lastUsage, finishReason }))
             );
+            console.log("[usage]", model, `max=${maxTokens}`, finishReason, JSON.stringify(lastUsage));
             controller.close();
           } catch (err) {
             controller.error(err);
@@ -152,6 +153,8 @@ export default {
         contents: prompt,
         config,
       });
+
+      console.log("[usage]", model, `max=${maxTokens}`, response.candidates?.[0]?.finishReason, JSON.stringify(response.usageMetadata));
 
       return Response.json({
         text: response.text,
