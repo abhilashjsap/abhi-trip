@@ -68,7 +68,7 @@ export async function generateOpenAICompatCompletion({
   // (confirmed live), not a flaky decoding issue a retry would fix.
   extraBody = {},
 }) {
-  let maxRetries = 3;
+  let maxRetries = 1; // one retry per call, fallback included
   let lastErr;
   let lastStatus;
   let lastRetryAfterMs = null;
@@ -197,6 +197,9 @@ export async function generateOpenAICompatCompletion({
       lastErr = err;
       lastStatus = err?.status;
 
+      // Same request + same token cap = same cut-off, so never resend it.
+      if (/max_tokens|length/i.test(err?.finishReason || "")) break;
+
       // A 429 with a usable retry-after hint is almost always a brief burst
       // limit, not real exhaustion — worth waiting out on the SAME model.
       // With no hint, there's no useful wait time to retry with, so it goes
@@ -232,12 +235,12 @@ export async function generateOpenAICompatCompletion({
       // hint-less one skips the retry branch above entirely and lands here
       // immediately rather than wasting an attempt with no idea how long to
       // wait).
-      if ((isGenericTransient || lastStatus === 429) && fallbackModel && !usedFallback && lastStatus !== 401 && lastStatus !== 403) {
+      if ((isGenericTransient || lastStatus === 429) && fallbackModel && !usedFallback && attempt === 0 && lastStatus !== 401 && lastStatus !== 403) {
         logger.error(`${model} exhausted its retries on ${providerLabel}, falling back to ${fallbackModel}:`, err);
         model = fallbackModel;
         usedFallback = true;
         modelSwitchedAtAttempt = attempt + 1;
-        maxRetries = attempt + 4;
+        maxRetries = 1;
         continue;
       }
 
