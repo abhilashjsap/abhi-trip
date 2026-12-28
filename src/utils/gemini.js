@@ -252,7 +252,7 @@ async function generateGeminiCompletion({
   // fresh retry budget (see modelSwitchedAtAttempt below) so the fallback
   // gets a fair shot regardless of how many of the primary's own retries
   // were already spent by the time it kicks in.
-  let maxRetries = 3;
+  let maxRetries = 1; // one retry per call, fallback included
   let lastErr;
   let lastStatus;
   let usedFallback = false;
@@ -414,6 +414,9 @@ async function generateGeminiCompletion({
       lastErr = err;
       lastStatus = err?.status;
 
+      // Same request + same token cap = same cut-off, so never resend it.
+      if (/max_tokens|length/i.test(err?.finishReason || "")) break;
+
       const rateLimitInfo = lastStatus === 429 ? parseRateLimitInfo(err.message) : null;
       const isPerMinuteRateLimit = !!rateLimitInfo?.isPerMinute;
 
@@ -424,12 +427,12 @@ async function generateGeminiCompletion({
       // give it its own full 4-attempt budget (see modelSwitchedAtAttempt
       // above) rather than whatever's left of the primary's — it deserves a
       // fair shot regardless of how late the switch happens to land.
-      if (lastStatus === 429 && !isPerMinuteRateLimit && fallbackModel && !usedFallback) {
+      if (lastStatus === 429 && !isPerMinuteRateLimit && fallbackModel && !usedFallback && attempt === 0) {
         logger.error(`Quota exhausted for ${model}, falling back to ${fallbackModel}:`, err);
         model = fallbackModel;
         usedFallback = true;
         modelSwitchedAtAttempt = attempt + 1;
-        maxRetries = attempt + 4;
+        maxRetries = 1;
         continue;
       }
 
@@ -478,12 +481,12 @@ async function generateGeminiCompletion({
       // when a 2nd or 3rd fresh attempt would very likely have succeeded).
       // Skip for 401/403 — those are API-key/config problems that would
       // hit the fallback identically, not anything model-specific.
-      if (isTransient && fallbackModel && !usedFallback && lastStatus !== 401 && lastStatus !== 403) {
+      if (isTransient && fallbackModel && !usedFallback && attempt === 0 && lastStatus !== 401 && lastStatus !== 403) {
         logger.error(`${model} exhausted its retries, falling back to ${fallbackModel}:`, err);
         model = fallbackModel;
         usedFallback = true;
         modelSwitchedAtAttempt = attempt + 1;
-        maxRetries = attempt + 4;
+        maxRetries = 1;
         continue;
       }
 
