@@ -228,7 +228,9 @@ export async function generateCompletion({ provider, ...params }) {
     return generateGroqCompletion(params);
   }
   if (effectiveType === "openrouter") {
-    return generateOpenRouterCompletion(params);
+    // provider.model lets the homepage pick a specific OpenRouter model by
+    // name (e.g. nemotron-3.5-super-vl:free) instead of the module default.
+    return generateOpenRouterCompletion({ ...params, model: provider?.model });
   }
   return generateGeminiCompletion(params);
 }

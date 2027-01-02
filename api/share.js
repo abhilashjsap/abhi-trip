@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { redis } from "../lib/redis.js";
 
 const KEY_PREFIX = "share:";

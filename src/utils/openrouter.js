@@ -23,11 +23,14 @@ export async function generateOpenRouterCompletion({
   maxTokens,
   json,
   onChunk,
+  model,
 }) {
   return generateOpenAICompatCompletion({
     proxyPath: "/api/openrouter",
     providerLabel: "OpenRouter",
-    model: OPENROUTER_MODEL_LARGE,
+    // A per-call model override (set via the model selector's provider.option)
+    // wins over the module default, which is Nemotron itself.
+    model: model || OPENROUTER_MODEL_LARGE,
     fallbackModel: OPENROUTER_MODEL_FALLBACK,
     system,
     prompt,

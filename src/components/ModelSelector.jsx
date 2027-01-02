@@ -9,6 +9,14 @@ const CLOUD_OPTIONS = [
   { key: "gemini", label: "Gemini (cloud)", provider: { type: "gemini" } },
   { key: "groq", label: "Groq (cloud, fast)", provider: { type: "groq" } },
   { key: "openrouter", label: "OpenRouter (cloud)", provider: { type: "openrouter" } },
+  // nvidia/nemotron-3.5-super-vl:free is OpenRouter's own large free model
+  // (1M-token context) — offered as a distinct, explicitly-named choice so it
+  // can be picked by model name rather than only implicitly via OpenRouter.
+  {
+    key: "openrouter-nemotron",
+    label: "Nemotron 3.5 Super VL (OpenRouter, free)",
+    provider: { type: "openrouter", model: "nvidia/nemotron-3.5-super-vl:free" },
+  },
 ];
 
 /**
