@@ -197,8 +197,21 @@ export async function generateOpenAICompatCompletion({
       lastErr = err;
       lastStatus = err?.status;
 
-      // Same request + same token cap = same cut-off, so never resend it.
-      if (/max_tokens|length/i.test(err?.finishReason || "")) break;
+      // Same request + same token cap = same cut-off, so never resend it to
+      // the SAME model — but a different model (the fallback) has its own
+      // completion budget/behaviour and may fit, so try it once instead of
+      // giving up outright.
+      if (/max_tokens|length/i.test(err?.finishReason || "")) {
+        if (fallbackModel && !usedFallback) {
+          logger.error(`${model} hit the token cap on ${providerLabel}, falling back to ${fallbackModel}:`, err);
+          model = fallbackModel;
+          usedFallback = true;
+          modelSwitchedAtAttempt = attempt + 1;
+          maxRetries = 1;
+          continue;
+        }
+        break;
+      }
 
       // A 429 with a usable retry-after hint is almost always a brief burst
       // limit, not real exhaustion — worth waiting out on the SAME model.
